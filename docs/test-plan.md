@@ -3,7 +3,7 @@
 **Author:** Aniruddha Yadav (QA fresher)
 **Target application:** https://www.saucedemo.com — a public practice e-commerce site built for testing practice.
 **Type of testing:** Manual testing only (no automation, no load testing).
-**Status:** Draft — awaiting execution ([TODO: date tested]).
+**Status:** Executed — 10 December 2026. 34 of 34 cases run (30 Pass, 4 Fail, 0 Blocked). Summary in `reports/test-summary.md`.
 
 ---
 
@@ -58,22 +58,25 @@ https://www.saucedemo.com.
 - **Exploratory testing** — time-boxed, charter-based sessions comparing the
   behaviour of `problem_user` and `visual_user` against `standard_user` on the
   same flows; observations are logged as exploratory test cases.
-- **Cross-browser spot check** — repeat a small smoke subset (login, add to
-  cart, checkout) on [TODO: browser + version] and a second browser
-  [TODO: second browser + version] to check for browser-specific issues.
-  Spot check only; not a full matrix.
+- **Cross-browser spot check** — the full set of 34 cases was executed in
+  Google Chrome 157.0.8103.50. A smoke subset was repeated in Mozilla Firefox
+  159.0: valid login, invalid password, locked-out user, add to cart, checkout
+  through Finish, plus the `problem_user`, `visual_user`, `error_user`, and
+  `performance_glitch_user` sessions. I did not see a failure in Firefox that
+  was absent in Chrome. The smoke checkout totals matched Chrome (Item total
+  $29.99, Tax $2.40, Total $32.39, then the thank-you page).
 
 ## 5. Test Environment
 
 | Item | Value |
 |------|-------|
 | Application URL | https://www.saucedemo.com |
-| Browser + version | [TODO: browser + version] |
-| OS | [TODO: OS] |
-| Device | [TODO: device] |
-| Screen resolution | [TODO: screen resolution] |
-| Date tested | [TODO: date tested] |
-| Network | Standard broadband/Wi-Fi (public internet access required) |
+| Browser + version | Google Chrome 157.0.8103.50 (full run); Mozilla Firefox 159.0 (smoke and defect confirmation) |
+| OS | Ubuntu 24.04.5 LTS (kernel 6.12.115+, x86_64) |
+| Device | Desktop browser on an x86_64 machine |
+| Screen resolution | 1366×768 for the functional cases; 375×812 and 1366×768 for TC-034 |
+| Date tested | 10 December 2026 |
+| Network | Public internet |
 
 ## 6. Test Data
 
@@ -85,8 +88,8 @@ is used.
 | `standard_user` | Normal, active account for positive-path testing |
 | `locked_out_user` | Account that must be rejected with a locked-out message |
 | `problem_user` | Account with known UI/behaviour problems (exploratory comparison) |
-| `performance_glitch_user` | Account with known performance quirks (not executed in this round; out of scope) |
-| `error_user` | Account that surfaces errors in flows (available for exploratory sessions) |
+| `performance_glitch_user` | Account with a slow login. Not one of the 34 cases. I timed it on 10 December 2026 and logged BUG-009 |
+| `error_user` | Account that breaks add, remove, and Finish. Not one of the 34 cases. Exploratory session logged as BUG-006, BUG-007, and BUG-008 |
 | `visual_user` | Account with known visual defects (exploratory comparison) |
 | Shared password | The single shared password **as published on the SauceDemo login page** — all accounts above use it |
 
@@ -97,7 +100,7 @@ whitespace-padded values) is defined per test case in the `Test_Data` column of
 ## 7. Entry / Exit Criteria
 
 **Entry criteria**
-- This test plan is reviewed and approved ([TODO: reviewer, if any]).
+- This test plan was reviewed by me before execution on 10 December 2026. There was no second reviewer.
 - Test cases are written and reviewed; environment details above are filled in.
 - https://www.saucedemo.com is reachable from the test machine.
 - Public demo accounts and the published shared password are available.
@@ -127,6 +130,7 @@ whitespace-padded values) is defined per test case in the `Test_Data` column of
 - Expected results describe intended behaviour; Actual Result, Status, Evidence and
   Notes are filled only during real execution — never in advance.
 - Environment placeholders marked `[TODO: ...]` are completed before execution.
+  For the 10 December 2026 run, section 5 is filled in.
 
 ## 9. Deliverables
 
@@ -187,3 +191,62 @@ Rules:
 - Multi-step procedures use ` | ` as the step separator inside one CSV cell.
 - Evidence files follow `evidence/TC-001.png` for test cases and
   `evidence/BUG-001.png` for defects.
+
+## 12. Requirements traceability
+
+The requirements below are the behaviours this cycle set out to check, taken
+from the scope in section 2. Each one maps to the test case that exercises it.
+Status is the result from the 10 December 2026 execution.
+
+| Requirement | Description | Test cases | Status |
+|-------------|-------------|------------|--------|
+| REQ-LOGIN-01 | A valid `standard_user` reaches the inventory page | TC-001 | Pass |
+| REQ-LOGIN-02 | A wrong password is rejected with the mismatch message and no inventory access | TC-002 | Pass |
+| REQ-LOGIN-03 | An empty username and an empty password each show their own required message | TC-003 | Pass |
+| REQ-LOGIN-04 | `locked_out_user` is rejected with the locked-out message | TC-004 | Pass |
+| REQ-LOGIN-05 | A SQL-injection-style string is rejected with the standard error and no stack trace | TC-005 | Pass |
+| REQ-LOGIN-06 | Credentials are exact: leading space is not trimmed, and username and password are case-sensitive | TC-006 | Pass |
+| REQ-LOGIN-07 | Error banners use the published wording, a red banner with an icon, and X dismisses them | TC-007 | Pass |
+| REQ-LOGIN-08 | The password field masks typed characters | TC-008 | Pass |
+| REQ-INV-01 | The inventory lists six products, each with an image, name, description, price, and Add to cart | TC-009 | Pass |
+| REQ-INV-02 | All six product images load | TC-010 | Pass |
+| REQ-INV-03 | Name, description, and price on the detail page match the list | TC-011 | Pass |
+| REQ-INV-04 | Add and remove on the list update the button and the cart badge | TC-012 | Pass |
+| REQ-SORT-01 | Name (A to Z) is ascending alphabetical order | TC-013 | Pass |
+| REQ-SORT-02 | Name (Z to A) is the reverse of A to Z | TC-014 | Pass |
+| REQ-SORT-03 | Price (low to high) is ascending; equal prices keep a stable order | TC-015 | Pass |
+| REQ-SORT-04 | Price (high to low) is descending | TC-016 | Pass |
+| REQ-PDP-01 | Opening a product from its name and using Back to products preserves the cart badge | TC-017 | Pass |
+| REQ-PDP-02 | Add to cart on the detail page adds that product | TC-018 | Pass |
+| REQ-CART-01 | Three different products update the badge 1, 2, 3 and appear once each in the cart | TC-019 | Pass |
+| REQ-CART-02 | Removing one item leaves the others and drops the badge from 3 to 2 | TC-020 | Pass |
+| REQ-CART-03 | Continue Shopping returns to the inventory and keeps the cart | TC-021 | Pass |
+| REQ-CART-04 | A reload does not drop or duplicate cart lines | TC-022 | Pass |
+| REQ-CO-01 | Valid checkout information opens an overview of the cart with totals and Cancel/Finish | TC-023 | Pass |
+| REQ-CO-02 | An empty first name, last name, or postal code is rejected with the message for that field | TC-024 | Pass |
+| REQ-CO-03 | Special characters in the name fields are accepted without a crash or script execution | TC-025 | Pass |
+| REQ-CO-04 | Item total equals the sum of the item prices, and Total equals item total plus tax | TC-026 | Pass |
+| REQ-CO-05 | Cancel on the overview returns to the cart with the items intact | TC-027 | Fail — BUG-011 |
+| REQ-CO-06 | Finish shows the thank-you page and empties the cart, with no payment form | TC-028 | Pass |
+| REQ-MENU-01 | Logout returns to the login page and hides the inventory | TC-029 | Pass |
+| REQ-MENU-02 | After logout, Back and a direct inventory URL do not show the product list | TC-030 | Pass |
+| REQ-MENU-03 | About opens Sauce Labs, and Reset App State restores the initial cart and buttons | TC-031 | Fail — BUG-010 (About did open https://saucelabs.com/) |
+| REQ-XU-01 | `problem_user` matches `standard_user` on images, prices, and add-to-cart | TC-032 | Fail — BUG-001, BUG-002, BUG-003 |
+| REQ-XU-02 | `visual_user` matches `standard_user` on layout, images, and content | TC-033 | Fail — BUG-004, BUG-005 |
+| REQ-UI-01 | At about 375 px and about 1366 px, names, prices, and controls stay usable with no horizontal scroll on desktop | TC-034 | Pass |
+
+`error_user` (BUG-006, BUG-007, BUG-008) and `performance_glitch_user` (BUG-009) are exploratory. They are not mapped to a planned requirement and they are not in the 34 cases. I logged them because those usernames are published on the login page and the sessions misbehaved.
+
+## 13. Execution record
+
+| Item | Result |
+|------|--------|
+| Date | 10 December 2026 |
+| Cases executed | 34 / 34 |
+| Pass / Fail / Blocked | 30 / 4 / 0 |
+| Pass rate (executed only) | 88.2% |
+| Defects logged | 11 (BUG-001 through BUG-011), all status New |
+| Primary browser | Google Chrome 157.0.8103.50 |
+| Second browser | Mozilla Firefox 159.0, smoke and defect confirmation |
+| Evidence | `evidence/` |
+| Bug reports | `bug-reports/bugs.csv`, with one Markdown file per bug generated by `scripts/generate_bug_reports.py` |

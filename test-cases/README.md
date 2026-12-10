@@ -6,6 +6,10 @@ written **before** execution; everything to the right of `Expected_Result`
 (`Actual_Result`, `Status`, `Evidence`, `Notes`) is filled in **only during a
 real test run** — never in advance.
 
+The CSV in this repository was filled from the execution on **10 December 2026**
+(Chrome 157.0.8103.50, with a Firefox 159.0 smoke pass). To reuse the sheet for
+a new cycle, clear `Actual_Result`, `Status`, `Evidence`, and `Notes` first.
+
 Columns:
 `TC_ID, Module, Scenario, Type, Preconditions, Steps, Test_Data, Expected_Result, Actual_Result, Status, Severity_If_Failed, Evidence, Notes`
 
