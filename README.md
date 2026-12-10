@@ -26,7 +26,13 @@ The test plan structure, test case drafts, and reporting scripts were generated 
 
 ## Tools
 
-[TODO: list the tools I actually used]
+I executed this cycle in the browser and recorded what the page showed.
+
+- **Google Chrome 157.0.8103.50** — every test case, primary environment
+- **Mozilla Firefox 159.0** — second browser for a smoke pass (valid login, invalid login, locked-out user, add to cart, checkout through Finish) and for confirming the defects
+- **Ubuntu 24.04.5 LTS** on a desktop x86_64 machine, viewport **1366×768**, and **375×812** for TC-034
+- Screenshots in `evidence/`, taken from those sessions
+- **Python 3** (standard library only) via `scripts/generate_summary.py` and `scripts/generate_bug_reports.py`
 
 ## Repository structure
 
@@ -39,10 +45,10 @@ manual-testing-portfolio/
 │   ├── test-plan.md              ← scope, approach, environment, entry/exit criteria
 │   └── severity-priority-guide.md
 ├── test-cases/
-│   ├── test_cases.csv            ← 34 test cases (result columns empty until executed)
+│   ├── test_cases.csv            ← 34 test cases, filled from the 10 Dec 2026 run
 │   └── README.md                 ← how to use the sheet
 ├── bug-reports/
-│   ├── bugs.csv                  ← bug log (header only until defects are found)
+│   ├── bugs.csv                  ← bug log from the 10 Dec 2026 run
 │   └── TEMPLATE.md               ← Markdown bug report template
 ├── evidence/                     ← screenshots: TC-001.png, BUG-001.png, ...
 ├── reports/
@@ -54,9 +60,9 @@ manual-testing-portfolio/
 
 ## How to read the results
 
-- `test-cases/test_cases.csv` holds the expected results; `Actual_Result`, `Status`,
-  `Evidence` and `Notes` stay **empty until a test is actually executed** — I never fill
-  them in advance.
+- `test-cases/test_cases.csv` holds the expected results. I fill `Actual_Result`,
+  `Status`, `Evidence`, and `Notes` only after a real run. This copy is filled from
+  the 10 December 2026 execution.
 - `Status` is one of **Pass / Fail / Blocked / Not Run**. An empty status counts as *Not Run*.
 - The **pass rate** is calculated only from *executed* cases (Pass + Fail + Blocked), so a
   fresh sheet never shows a misleading percentage.
@@ -68,16 +74,32 @@ manual-testing-portfolio/
 <!-- SUMMARY:START -->
 | Total | Pass | Fail | Blocked | Not Run | Pass % (executed only) | Defects |
 |------:|-----:|-----:|--------:|--------:|------------------:|--------:|
-| 34 | 0 | 0 | 0 | 34 | N/A | 0 |
+| 34 | 30 | 4 | 0 | 0 | 88.2% | 11 |
 <!-- SUMMARY:END -->
 
 ## Key findings
 
-[TODO: write 3-5 key findings in my own words after executing the tests]
+I executed all 34 cases on 10 December 2026. **30 passed, 4 failed, none were blocked.** The pass rate on executed cases is **88.2%**. I logged **11 defects**. Firefox 159.0 agreed with Chrome on the smoke path and on the defects I rechecked there.
+
+`standard_user` can complete the shop. Login checks, the six-product catalog, both name sorts, both price sorts, the cart, and Finish all matched the written expected results. On the overview, one backpack was Item total **$29.99**, Tax **$2.40**, Total **$32.39**. Backpack plus bike light was Item total **$39.98**, Tax **$3.20**, Total **$43.18**. In both orders the tax was 8% of the item total, rounded to the cent. After logout, Back and a direct open of `/inventory.html` stayed on the login page with `Epic sadface: You can only access '/inventory.html' when you are logged in.`
+
+Two `standard_user` cases failed. **Cancel** on the overview returns to the Products page, not the cart; the items are still in the cart (BUG-011). **Reset App State** clears the badge and empties the cart, but the inventory buttons stay on Remove until you leave the page and come back (BUG-010).
+
+The published problem accounts do not behave like `standard_user`, and I logged that against those accounts. For `problem_user`, every product photo is the same dog, three of the six products never enter the cart, and Last Name cannot be filled because the typed text lands in First Name, so checkout stops on `Error: Last Name is required`. For `visual_user`, the list prices change on every load (the backpack showed $71.24, then $38.64 after refresh, and $0.83 appeared on a bike light in another login) while the detail page and the cart use the real price, $29.99 for the backpack. The backpack image on the list is the dog; the detail page shows the real backpack.
+
+Outside the 34 cases, `error_user` can add only three products, Remove does not remove them (`Failed to remove item from cart.`), and Finish stays on the overview (`Da.cesetRart is not a function`). `performance_glitch_user` reaches a normal catalog after about **5.1 seconds**; `standard_user` on the same measurement was about **0.07–0.12 seconds**.
 
 ## What I learned
 
-[TODO: write what I learned from designing and executing this test cycle]
+I had to read the expected result as something I could point at on the screen. On checkout, the overview shows the cart, `SauceCard #31337`, `Free Pony Express Delivery!`, and the totals. It does not print the name or the postal code, so for the special-character case I checked the field values immediately before Continue, and I checked that `<tag>` never ran as markup.
+
+A wrong price that changes on every refresh is still a defect I can file. I kept the numbers from each load instead of writing "prices look wrong." The useful comparison was list versus detail versus cart: `visual_user` advertises one price and puts another in the cart.
+
+The cart badge is not enough. After Reset App State the badge was gone and the cart page was empty, while two buttons still said Remove. I started checking the button, the badge, and the cart page as three separate facts.
+
+Sorting was decided by the two shirts that both cost $15.99. Both price sorts kept the Bolt T-Shirt ahead of the red T-shirt, which matches their order on the default list. The prices themselves were in the right direction.
+
+`problem_user`, `error_user`, `visual_user`, and `performance_glitch_user` are on the login page on purpose. I still wrote them up, with the account name in the bug, and I left the `standard_user` cases as passes when that account behaved. The defects above are what those sessions did on 10 December 2026.
 
 ## Contact
 
